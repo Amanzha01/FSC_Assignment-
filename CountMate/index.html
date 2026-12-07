@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CountMate is a simple, private countdown tracker for birthdays, exams, festivals and deadlines. Add events, watch the live countdown and never miss a moment that matters.">
+  <meta name="theme-color" content="#f4f5fb">
+  <title>CountMate &middot; Event &amp; Birthday Countdown Tracker</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235457e5'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 16h24M20 48h24M22 16v7c0 4 3 6 6 9l4 3 4-3c3-3 6-5 6-9v-7M22 48v-7c0-4 3-6 6-9l4-3 4 3c3 3 6 5 6 9v7' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Apply the saved theme before first paint to avoid a flash of the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("countmate.theme.v1");
+        if (!saved) {
+          saved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = saved;
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <noscript>
+    <div class="noscript-note">
+      <strong>JavaScript is turned off.</strong>
+      CountMate needs JavaScript to calculate live countdowns and save your events. Please enable it in your browser settings and reload the page.
+    </div>
+  </noscript>
+
+  <!-- ============ SVG ICON SPRITE ============ -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-cake" viewBox="0 0 24 24">
+      <path d="M4 20.5h16"/>
+      <path d="M5.5 20.5v-6.2c0-1 .8-1.8 1.8-1.8h9.4c1 0 1.8.8 1.8 1.8v6.2"/>
+      <path d="M5.5 16.7c1.2 1 2.4 1 3.6 0s2.4-1 3.6 0 2.4 1 3.6 0 2.4-1 3.6 0"/>
+      <path d="M12 12.2V9.6"/>
+      <path d="M12 7.4c.8-.8.8-1.7 0-2.4-.8.7-.8 1.6 0 2.4Z"/>
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M12 6.6C10.4 5.1 8.3 4.5 5 4.5v13.2c3.3 0 5.4.6 7 2.1 1.6-1.5 3.7-2.1 7-2.1V4.5c-3.3 0-5.4.6-7 2.1Z"/>
+      <path d="M12 6.6v13.2"/>
+    </symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24">
+      <path d="M10 3.5 11.5 8 16 9.5 11.5 11 10 15.5 8.5 11 4 9.5 8.5 8 10 3.5Z"/>
+      <path d="m17.5 14 .9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M12 21c4.2-4 7-7.3 7-11a7 7 0 1 0-14 0c0 3.7 2.8 7 7 11Z"/>
+      <circle cx="12" cy="10" r="2.4"/>
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+      <path d="M3.5 10h17M8 3.5V7M16 3.5V7"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5"/>
+      <path d="m16 16 4 4"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="M14.7 5.3l4 4L7.4 20.6H3.4v-4L14.7 5.3Z"/>
+      <path d="m12.5 7.5 4 4"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15M9.5 7V5.2c0-.9.7-1.7 1.7-1.7h1.6c1 0 1.7.8 1.7 1.7V7"/>
+      <path d="m6.7 7 .8 12.1c.1 1 .9 1.9 2 1.9h5c1.1 0 1.9-.9 2-1.9L17.3 7"/>
+      <path d="M10.3 11v6M13.7 11v6"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24">
+      <path d="M4 9.5h10.5a5 5 0 0 1 0 10H8.5"/>
+      <path d="m8 5.5-4 4 4 4"/>
+    </symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24">
+      <path d="M4.5 11a7.5 7.5 0 0 1 12.6-4.4L20 9.5M20 4.5v5h-5"/>
+      <path d="M19.5 13a7.5 7.5 0 0 1-12.6 4.4L4 14.5M4 19.5v-5h5"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10" width="15" height="10" rx="2.5"/>
+      <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>
+    </symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24">
+      <path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6Z"/>
+      <path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>
+    </symbol>
+  </svg>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v3.2c0 1.4.7 2.7 1.9 3.5l2.1 1.4 2.1-1.4A4.2 4.2 0 0 0 16 6.7V3.5M8 20.5v-3.2c0-1.4.7-2.7 1.9-3.5l2.1-1.4 2.1 1.4a4.2 4.2 0 0 1 1.9 3.5v3.2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>CountMate</strong>
+          <small>Event countdowns</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="header-date" id="headerDate">
+          <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+          <span id="headerDateText">Today</span>
+        </span>
+        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+          <svg class="icon" aria-hidden="true"><use href="#icon-moon" id="themeIconUse"></use></svg>
+        </button>
+        <button class="btn btn--primary" type="button" data-action="new" aria-label="New event">
+          <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+          <span>New event</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero container" id="home">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">
+            <span class="hero-eyebrow__dot" aria-hidden="true"></span>
+            Your personal countdown companion
+          </span>
+          <h1>Never miss a moment that <span class="gradient-text">matters.</span></h1>
+          <p class="hero-sub">
+            CountMate keeps every birthday, exam, festival and deadline in one calm place —
+            with a live countdown ticking down to the moments you care about.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn--primary btn--lg" type="button" data-action="new">
+              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              Add an event
+            </button>
+            <a class="btn btn--ghost btn--lg" href="#events">
+              Explore your events
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </a>
+          </div>
+          <p class="hero-note">
+            <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+            Private by design — everything stays in your browser.
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="next-up" id="nextUpCard">
+            <div class="next-up__inner">
+              <div class="next-up__top">
+                <span class="next-up__label"><span class="pulse-dot" aria-hidden="true"></span> Next up</span>
+              </div>
+              <h2 class="next-up__title">Loading your next moment…</h2>
+              <p class="next-up__meta">Just a second.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="container" aria-label="Event overview">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat__icon stat__icon--indigo" aria-hidden="true">
+            <svg class="icon"><use href="#icon-calendar"></use></svg>
+          </span>
+          <div>
+            <span class="stat__value" id="statTotal">0</span>
+            <span class="stat__label">Total events</span>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat__icon stat__icon--amber" aria-hidden="true">
+            <svg class="icon"><use href="#icon-sun"></use></svg>
+          </span>
+          <div>
+            <span class="stat__value" id="statToday">0</span>
+            <span class="stat__label">Happening today</span>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat__icon stat__icon--teal" aria-hidden="true">
+            <svg class="icon"><use href="#icon-clock"></use></svg>
+          </span>
+          <div>
+            <span class="stat__value" id="statWeek">0</span>
+            <span class="stat__label">Next 7 days</span>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat__icon stat__icon--rose" aria-hidden="true">
+            <svg class="icon"><use href="#icon-check"></use></svg>
+          </span>
+          <div>
+            <span class="stat__value" id="statPast">0</span>
+            <span class="stat__label">Past events</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EVENTS ============ -->
+    <section class="container events-section" id="events">
+      <div class="events-head">
+        <div>
+          <h2 class="section-title">Your events <span class="count-pill" id="visibleCount">0</span></h2>
+          <p class="section-sub">Everything you're keeping an eye on, sorted by what's next.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input type="search" id="searchInput" placeholder="Search events…" aria-label="Search events by title, notes or category" autocomplete="off">
+            <button class="search__clear" id="clearSearch" type="button" aria-label="Clear search" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+            </button>
+          </div>
+          <div class="select-wrap">
+            <label class="sr-only" for="sortSelect">Sort events</label>
+            <select id="sortSelect">
+              <option value="soonest">Soonest first</option>
+              <option value="added">Recently added</option>
+              <option value="title">Title A–Z</option>
+              <option value="category">Category</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-chips" id="filterChips" role="group" aria-label="Filter events by category">
+        <button class="chip is-active" type="button" data-category="all" aria-pressed="true">
+          <span class="chip__label">All events</span>
+          <span class="chip__count" data-count="all">0</span>
+        </button>
+        <button class="chip" type="button" data-category="birthday" aria-pressed="false">
+          <span class="chip__dot" style="--dot-color:#e85c8a"></span>
+          Birthdays
+          <span class="chip__count" data-count="birthday">0</span>
+        </button>
+        <button class="chip" type="button" data-category="exam" aria-pressed="false">
+          <span class="chip__dot" style="--dot-color:#4f7cf7"></span>
+          Exams
+          <span class="chip__count" data-count="exam">0</span>
+        </button>
+        <button class="chip" type="button" data-category="festival" aria-pressed="false">
+          <span class="chip__dot" style="--dot-color:#f2a13b"></span>
+          Festivals
+          <span class="chip__count" data-count="festival">0</span>
+        </button>
+        <button class="chip" type="button" data-category="deadline" aria-pressed="false">
+          <span class="chip__dot" style="--dot-color:#e0574f"></span>
+          Deadlines
+          <span class="chip__count" data-count="deadline">0</span>
+        </button>
+        <button class="chip" type="button" data-category="other" aria-pressed="false">
+          <span class="chip__dot" style="--dot-color:#2fb3a3"></span>
+          Other
+          <span class="chip__count" data-count="other">0</span>
+        </button>
+      </div>
+
+      <div class="event-groups" id="eventList"></div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <span class="brand-mark brand-mark--sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v3.2c0 1.4.7 2.7 1.9 3.5l2.1 1.4 2.1-1.4A4.2 4.2 0 0 0 16 6.7V3.5M8 20.5v-3.2c0-1.4.7-2.7 1.9-3.5l2.1-1.4 2.1 1.4a4.2 4.2 0 0 1 1.9 3.5v3.2"/>
+          </svg>
+        </span>
+        CountMate — Event &amp; Birthday Countdown Tracker
+      </p>
+      <p class="footer-meta">
+        <span><kbd>N</kbd> new event</span>
+        <span><kbd>/</kbd> search</span>
+        <span>Built with HTML, CSS &amp; JavaScript</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============ EVENT FORM DIALOG ============ -->
+  <dialog id="eventDialog" aria-labelledby="eventDialogTitle">
+    <form id="eventForm" novalidate>
+      <div class="dialog-head">
+        <div>
+          <span class="dialog-eyebrow">Event details</span>
+          <h2 id="eventDialogTitle">Add a new event</h2>
+          <p id="eventDialogSubtitle">Give it a name, pick a date and start the countdown.</p>
+        </div>
+        <button class="icon-btn dialog-close" type="button" data-close-dialog aria-label="Close dialog">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="field" id="titleField">
+          <label for="eventTitle">Event title</label>
+          <input type="text" id="eventTitle" name="title" maxlength="70" placeholder="e.g. Aarav's birthday" autocomplete="off" autofocus required>
+          <p class="field__error" id="titleError" role="alert"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field" id="dateField">
+            <label for="eventDate">Date</label>
+            <input type="date" id="eventDate" name="date" required>
+            <div class="quick-dates" aria-label="Quick date shortcuts">
+              <button class="quick-date" type="button" data-quick-date="today">Today</button>
+              <button class="quick-date" type="button" data-quick-date="tomorrow">Tomorrow</button>
+              <button class="quick-date" type="button" data-quick-date="nextweek">Next week</button>
+            </div>
+            <p class="field__error" id="dateError" role="alert"></p>
+          </div>
+          <div class="field" id="timeField">
+            <label for="eventTime">Time <span>(optional)</span></label>
+            <input type="time" id="eventTime" name="time">
+            <p class="field__hint">Leave empty for an all-day event.</p>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Category</legend>
+          <div class="cat-options">
+            <label class="cat-option">
+              <input type="radio" name="category" value="birthday" checked>
+              <span class="cat-option__face"><svg class="icon" aria-hidden="true"><use href="#icon-cake"></use></svg>Birthday</span>
+            </label>
+            <label class="cat-option">
+              <input type="radio" name="category" value="exam">
+              <span class="cat-option__face"><svg class="icon" aria-hidden="true"><use href="#icon-book"></use></svg>Exam</span>
+            </label>
+            <label class="cat-option">
+              <input type="radio" name="category" value="festival">
+              <span class="cat-option__face"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg>Festival</span>
+            </label>
+            <label class="cat-option">
+              <input type="radio" name="category" value="deadline">
+              <span class="cat-option__face"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>Deadline</span>
+            </label>
+            <label class="cat-option">
+              <input type="radio" name="category" value="other">
+              <span class="cat-option__face"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>Other</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="switch-row" for="eventRepeat">
+          <span class="switch">
+            <input type="checkbox" id="eventRepeat" name="repeatYearly">
+            <span class="switch__track" aria-hidden="true"></span>
+          </span>
+          <span class="switch__text">
+            <strong>Repeat every year</strong>
+            <small>Perfect for birthdays and anniversaries.</small>
+          </span>
+        </label>
+
+        <div class="field">
+          <label for="eventNotes">Notes <span>(optional)</span></label>
+          <textarea id="eventNotes" name="notes" rows="3" maxlength="160" placeholder="Anything you'd like to remember…"></textarea>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <button class="btn btn--ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="eventSubmit">
+          <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+          <span>Add event</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ DELETE CONFIRM DIALOG ============ -->
+  <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle">
+    <div class="confirm-body">
+      <span class="confirm-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-trash"></use></svg>
+      </span>
+      <h2 id="confirmTitle">Delete this event?</h2>
+      <p>“<span id="confirmEventName">This event</span>” will be removed from your countdown list. You can undo this right after.</p>
+    </div>
+    <div class="dialog-foot dialog-foot--center">
+      <button class="btn btn--ghost" type="button" data-close-dialog>Keep event</button>
+      <button class="btn btn--danger" type="button" id="confirmDeleteBtn">
+        <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+        Delete event
+      </button>
+    </div>
+  </dialog>
+
+  <!-- ============ TOASTS ============ -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
